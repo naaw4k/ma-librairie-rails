@@ -25,3 +25,4 @@ Things you may want to cover:
 # ma-librairie-rails
 # ma-librairie-rails
 # ma-librairie-rails
+# ma-librairie-rails
