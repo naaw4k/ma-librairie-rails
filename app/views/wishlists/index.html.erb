@@ -1,0 +1,29 @@
+<div class="list-container" style="padding: 40px;">
+  <h1 style="letter-spacing: -1px; margin-bottom: 30px;">Votre Wishlist</h1>
+
+  <% if @wishlists.nil? || @wishlists.empty? %>
+    <p>Votre wishlist est vide pour le moment.</p>
+  <% else %>
+    <div class="books-grid">
+      <% @wishlists.each do |wish| %>
+        <div class="list-item" style="border-bottom: 1px solid #eee; padding: 20px; display: flex; justify-content: space-between; align-items: center;">
+          
+          <div class="item-info">
+            <h4 style="margin: 0;"><%= wish.book.title %></h4>
+            <p style="color: #86868b; margin: 5px 0;"><%= wish.book.author %></p>
+            <%= link_to "Voir le livre", book_path(wish.book), style: "color: #0071e3; font-size: 0.8rem; text-decoration: none;" %>
+          </div>
+
+          <div style="display: flex; gap: 15px; align-items: center;">
+            <%# Bouton pour transférer au panier %>
+            <%= button_to "Mettre au panier", transfer_to_cart_wishlist_path(wish), method: :post, class: "btn-premium" %>
+            
+            <%# Bouton pour supprimer %>
+            <%= button_to "Retirer", wishlist_path(wish), method: :delete, class: "btn-delete", style: "color: red; border: none; background: none; cursor: pointer;" %>
+          </div>
+          
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</div>

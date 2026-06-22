@@ -1,0 +1,19 @@
+<div class="show-container">
+  <%= link_to "← Retour à la liste", books_path, style: "color: #0071e3; text-decoration: none; font-size: 0.9rem;" %>
+  
+  <h1 class="book-title"><%= @book.title %></h1>
+  <p class="book-author">par <%= @book.author %></p>
+  
+  <div class="book-description">
+    <%= simple_format(@book.description) %>
+  </div>
+  
+  <div class="book-price">
+    <%= number_to_currency(@book.price) %>
+  </div>
+  
+  <div style="display: flex; justify-content: center; gap: 15px;">
+    <%= button_to "Mettre au panier", cart_items_path(book_id: @book.id), method: :post, class: "btn-cart" %>
+<%= button_to "Ajouter à la wishlist", wishlists_path(book_id: @book.id), method: :post, class: "btn-premium" %>
+  </div>
+</div>

@@ -1,0 +1,18 @@
+<div class="list-container">
+  <h1 style="letter-spacing: -1px; margin-bottom: 30px;">Votre Panier</h1>
+  
+  <% (@cart_items || []).each do |item| %>
+    <div class="list-item">
+      <div class="item-info">
+        <h4><%= item.book.title %></h4>
+        <p><%= number_to_currency(item.book.price) %></p>
+      </div>
+      <%= button_to "Supprimer", cart_item_path(item), method: :delete, class: "btn-delete" %>
+    </div>
+  <% end %>
+
+  <div style="margin-top: 40px; border-top: 2px solid #000; padding-top: 20px;">
+    <h3>Total : <%= number_to_currency(@cart_items.sum { |i| i.book.price }) %></h3>
+<%= link_to "Payer avec Apple Pay", checkout_cart_items_path, class: "btn-action btn-cart" %>
+  </div>
+</div>

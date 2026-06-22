@@ -1,0 +1,102 @@
+<div class="apple-pay-container">
+  <div class="apple-card" id="credit-card">
+    <div class="card-chip"></div>
+    <div class="card-number" id="display-number">#### #### #### ####</div>
+    <div class="card-footer">
+      <span id="display-name">Titulaire</span>
+      <div class="card-meta">
+        <span id="display-date">MM/YY</span>
+        <span id="display-cvc">***</span>
+      </div>
+    </div>
+  </div>
+
+  <form id="payment-form" class="form-apple">
+    <input type="text" id="input-number" placeholder="Numéro de carte" maxlength="16" oninput="updateCardUI()" class="input-modern" pattern="\d*">
+    <input type="text" id="input-name" placeholder="Nom complet" oninput="updateCardUI()" class="input-modern">
+    <div class="row-flex">
+      <input type="text" id="input-date" placeholder="MM/YY" maxlength="5" oninput="formatDate(this); updateCardUI()" class="input-modern">
+      <input type="text" id="input-cvc" placeholder="CVC" maxlength="3" oninput="updateCardUI()" class="input-modern">
+    </div>
+  </form>
+
+  <button id="pay-btn" class="pay-btn" onclick="startApplePay()">
+    <span class="btn-text">Payer</span>
+    <div class="loader-ring"></div>
+    <div class="success-checkmark">✓</div>
+  </button>
+</div>
+
+<style>
+  .apple-pay-container { display: flex; flex-direction: column; align-items: center; gap: 25px; padding-top: 40px; font-family: -apple-system, sans-serif; }
+  
+  .apple-card { 
+    width: 320px; height: 190px; background: linear-gradient(135deg, #1c1c1e, #000); 
+    border-radius: 20px; padding: 25px; color: white; display: flex; flex-direction: column; 
+    justify-content: space-between; box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+    transition: transform 0.1s ease-out; cursor: pointer; will-change: transform; position: relative; overflow: hidden;
+  }
+  
+  /* Effet Shimmer */
+  .apple-card::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: linear-gradient(to bottom right, rgba(255,255,255,0) 40%, rgba(255,255,255,0.1) 50%, rgba(255,255,255,0) 60%); animation: shimmer 5s infinite; }
+  @keyframes shimmer { 0% { transform: translate(-50%, -50%) rotate(45deg); } 100% { transform: translate(50%, 50%) rotate(45deg); } }
+
+  /* Animation Erreur */
+  .error-shake { animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both; border: 2px solid #ff3b30 !important; }
+  @keyframes shake { 0%, 100% { transform: translate(0, 0) rotate(0deg); } 20% { transform: translate(-10px, 0) rotate(-2deg); } 40% { transform: translate(10px, 0) rotate(2deg); } 60% { transform: translate(-10px, 0) rotate(-1deg); } 80% { transform: translate(10px, 0) rotate(1deg); } }
+
+  .form-apple { width: 300px; display: flex; flex-direction: column; gap: 10px; }
+  .input-modern { padding: 15px; border-radius: 12px; border: none; background: #f2f2f7; font-size: 16px; outline: none; transition: 0.3s; }
+  .input-modern:focus { transform: scale(1.02); }
+
+  .pay-btn { width: 300px; height: 50px; border-radius: 25px; border: none; background: #000; color: white; cursor: pointer; transition: 0.4s; position: relative; }
+  .loader-ring { width: 24px; height: 24px; border: 3px solid rgba(255,255,255,0.3); border-top: 3px solid #fff; border-radius: 50%; display: none; animation: spin 1s linear infinite; margin: auto; }
+  .success-checkmark { display: none; font-size: 24px; color: #34c759; }
+  @keyframes spin { 100% { transform: rotate(360deg); } }
+  .processing .btn-text { display: none; } .processing .loader-ring { display: block; }
+  .success .loader-ring { display: none; } .success .success-checkmark { display: block; }
+  .success { background: #1c1c1e !important; transform: scale(1.05); }
+</style>
+
+<script>
+  // Parallaxe souris
+  const card = document.getElementById('credit-card');
+  document.querySelector('.apple-pay-container').addEventListener('mousemove', (e) => {
+    const rect = card.getBoundingClientRect();
+    const x = e.clientX - rect.left - rect.width / 2;
+    const y = e.clientY - rect.top - rect.height / 2;
+    card.style.transform = `rotateY(${x / 15}deg) rotateX(${-y / 15}deg)`;
+  });
+  document.querySelector('.apple-pay-container').addEventListener('mouseleave', () => card.style.transform = `rotateY(0deg) rotateX(0deg)`);
+
+  // Mise à jour UI
+  function updateCardUI() {
+    document.getElementById('display-number').innerText = document.getElementById('input-number').value.padEnd(16, '#').match(/.{1,4}/g)?.join(' ') || '#### #### #### ####';
+    document.getElementById('display-name').innerText = document.getElementById('input-name').value || 'Titulaire';
+    document.getElementById('display-date').innerText = document.getElementById('input-date').value || 'MM/YY';
+  }
+
+  function formatDate(el) { let v = el.value.replace(/\D/g, ''); if (v.length > 2) el.value = v.substring(0, 2) + '/' + v.substring(2, 4); }
+
+  function startApplePay() {
+    const btn = document.getElementById('pay-btn');
+    const num = document.getElementById('input-number').value;
+    const date = document.getElementById('input-date').value;
+    const cvc = document.getElementById('input-cvc').value;
+
+    if (num.length < 16 || date.length < 5 || cvc.length < 3) {
+      card.classList.add('error-shake');
+      setTimeout(() => card.classList.remove('error-shake'), 500);
+      return;
+    }
+
+    btn.classList.add('processing');
+    setTimeout(() => {
+      btn.classList.remove('processing');
+      btn.classList.add('success');
+      new Audio('https://actions.google.com/sounds/v1/ui/confirmation_success.ogg').play();
+
+setTimeout(() => { window.location.href = "<%= pay_cart_items_path %>"; }, 1500);
+    }, 2000);
+  }
+</script>

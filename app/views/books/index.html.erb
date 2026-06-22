@@ -1,0 +1,39 @@
+<div style="padding-top: 80px; text-align: center; margin-bottom: 40px;">
+  <h1 style="font-size: 3.5rem; letter-spacing: -2px; margin-bottom: 20px;">Collection</h1>
+
+  <%# --- La barre de recherche --- %>
+  <%= form_with url: books_path, method: :get, class: "search-form" do |f| %>
+    <%= f.text_field :query, 
+                     placeholder: "Rechercher un livre ou un auteur...", 
+                     value: params[:query],
+                     style: "padding: 10px; width: 300px; border-radius: 20px; border: 1px solid #ccc;" %>
+    <%= f.submit "Rechercher", class: "btn-premium" %>
+  <% end %>
+</div>
+
+<div class="books-grid">
+  <% @books.each do |book| %>
+    <div class="book-card">
+      <h3 style="margin-bottom: 5px;"><%= book.title %></h3>
+      <p style="color: #86868b; margin-bottom: 15px;"><%= book.author %></p>
+      <p class="book-description-preview">
+        <%= book.description.to_s.truncate(100) %>
+      </p>
+      <%= link_to "Découvrir", book_path(book), class: "btn-premium" %>
+    </div>
+  <% end %>
+</div>
+<div class="books-grid">
+  <% @books.each do |book| %>
+    <div class="book-card">
+      <h3 style="margin-bottom: 5px;"><%= book.title %></h3>
+      <p style="color: #86868b; margin-bottom: 15px;"><%= book.author %></p>
+
+      <p class="book-description-preview">
+        <%= book.description.to_s.truncate(100) %>
+      </p>
+
+      <%= link_to "Découvrir", book_path(book), class: "btn-premium" %>
+    </div>
+  <% end %>
+</div>

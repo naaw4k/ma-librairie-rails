@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Apple Style Library</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <%= stylesheet_link_tag "application" %>
+  </head>
+  <body>
+<nav class="glass-navbar">
+  <div class="nav-container">
+    <%= link_to "Ma Bibliothèque", books_path, class: "nav-logo" %>
+    <div class="nav-links">
+      <%= link_to "Tous les livres", books_path, class: "nav-item" %>
+<%= link_to "Panier", cart_items_path, class: "nav-item" %>
+      <%= link_to "Wishlist", wishlists_path, class: "nav-item" %>
+    </div>
+  </div>
+</nav>
+<main style="padding-top: 80px;"> <%= yield %>
+</main>  </body>
+</html>
